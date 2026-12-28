@@ -1,0 +1,191 @@
+# Save as compose.yaml in an empty folder. The installer writes only to ./workspace.
+name: engineering-init
+services:
+  init:
+    image: python:3.11-bookworm
+    working_dir: /workspace
+    volumes:
+      - type: bind
+        source: ./workspace
+        target: /workspace
+        bind: {create_host_path: false}
+    environment:
+      GIT_TERMINAL_PROMPT: '0'
+      HOME: /tmp
+    read_only: true
+    tmpfs: [/tmp:mode=1777]
+    cap_drop: [ALL]
+    cap_add: [SETGID, SETUID]
+    security_opt: [no-new-privileges:true]
+    entrypoint:
+      - python3
+      - -IB
+      - -c
+      - |
+        from pathlib import Path
+        import hashlib, json, os, re, subprocess, sys, tempfile
+
+        folder = Path.cwd()
+        owner = folder.stat()
+        if os.getuid() == 0:
+            os.setgroups([])
+            os.setgid(owner.st_gid)
+            os.setuid(owner.st_uid)
+
+        def git(*args, cwd=folder):
+            return subprocess.check_output(['git', *args], cwd=cwd, text=True, timeout=300).strip()
+
+        def checkout(slug, revision=None, *, required=False, strict=False):
+            name = 'ai-engineering-' + slug
+            target = folder / name
+            url = 'https://github.com/proselytear/' + name + '.git'
+            if target.is_symlink():
+                raise SystemExit('Вместо клона найдена ссылка. Проверьте ' + name)
+            if not target.exists():
+                if required:
+                    raise SystemExit('Сначала выполните docker compose run --rm init' +
+                                     (' harness' if slug == 'harness' else ''))
+                with tempfile.TemporaryDirectory(dir=folder) as tmp:
+                    fresh = Path(tmp) / 'repo'
+                    git('clone', '--quiet', '--branch', 'main', url, str(fresh))
+                    if revision:
+                        try:
+                            git('switch', '-c', 'course', revision, cwd=fresh)
+                        except subprocess.CalledProcessError:
+                            raise SystemExit('Не удалось открыть версию ' + name + ' из start/kit/versions.json. '
+                                             'Сохраните свою папку. Скачайте текущий установщик из GitHub '
+                                             'в новую пустую папку и повторите установку.') from None
+                    else:
+                        git('switch', '-c', 'my-notes', cwd=fresh)
+                    if target.exists() or target.is_symlink():
+                        raise SystemExit('Установка уже идёт. Повторите после её завершения.')
+                    fresh.rename(target)
+            meta = target / '.git'
+            if meta.is_symlink() or not meta.is_dir() or git('config', '--local', '--get', 'remote.origin.url', cwd=target) != url:
+                raise SystemExit('Каталог ' + name + ' уже занят. Сохранили его без изменений.')
+            if Path(git('rev-parse', '--show-toplevel', cwd=target)).resolve() != target:
+                raise SystemExit('Проверьте корневую папку Git для ' + name)
+            read_file(target / 'compose.yaml')
+            actual = git('rev-parse', '--verify', 'HEAD^{commit}', cwd=target)
+            print(name, actual, flush=True)
+            if revision and actual != revision:
+                print('Оставили вашу версию. Для воспроизведения курса нужна', revision)
+                if strict:
+                    raise SystemExit('Проверьте start/kit/versions.json. Сохраните изменения и установите комплект в новой папке.')
+            return target
+
+        def read_file(path):
+            if path.is_symlink() or not path.is_file():
+                raise SystemExit('Нужен обычный файл ' + str(path))
+            return path.read_bytes()
+
+        def module_stage(kit, module):
+            path = kit / 'modules.json'
+            if not path.exists():
+                raise SystemExit('Обновите клон CRUD вместе с установщиком. Для чистого старта используйте новую папку.')
+            manifest = json.loads(read_file(path))
+            entry = manifest.get(module) if isinstance(manifest, dict) else None
+            if (isinstance(entry, dict) and entry.get('services') == ['study']
+                    and entry.get('running_application') is False and entry.get('local_model') is False):
+                for index, stage in enumerate(('crud', 'harness', 'evals'), 1):
+                    cwd = 'workspace/ai-engineering-crud' if stage == 'crud' else 'workspace'
+                    if entry.get('repos') == ['crud', 'harness', 'evals'][:index] and entry.get('cwd') == cwd:
+                        return stage
+            raise SystemExit('Проверьте запись ' + module + ' в start/kit/modules.json.')
+
+        def next_step(module, shared):
+            print('cd workspace' if shared else 'cd workspace/ai-engineering-crud')
+            print('docker compose run --rm study doctor ' + module)
+            print('docker compose run --rm study start ' + module + ('' if module == 'intro' else ' --from-sample'))
+            if module != 'intro':
+                print('Для продолжения со своей предыдущей записью уберите --from-sample.')
+
+        def install(stage, module):
+            print(git('--version'), flush=True)
+            crud = checkout('crud', required=bool(stage) and not module)
+            compose = folder / 'compose.yaml'
+            make = folder / 'Makefile'
+            kit = crud / 'start/kit'
+            if kit.parent.is_symlink() or kit.is_symlink():
+                raise SystemExit('Проверьте start/kit в клоне приложения.')
+            if module:
+                stage = module_stage(kit, module)
+                if stage == 'crud':
+                    next_step(module, False)
+                    return
+            if not stage:
+                print('cd workspace' if compose.is_file() else 'cd workspace/ai-engineering-crud')
+                print('docker compose run --rm tools doctor')
+                print('docker compose up -d --build --wait app')
+                print('docker compose run --rm tools smoke')
+                return
+
+            pins = json.loads(read_file(kit / 'versions.json'))
+            expected = read_file(kit / 'Makefile')
+            full = read_file(kit / 'compose.yaml')
+            partial = read_file(kit / 'harness.yaml')
+            current = read_file(compose) if compose.exists() or compose.is_symlink() else None
+            # Upgrade only the unedited shared files from the previous kit.
+            old = {
+                'bf427ac821ebb7e1875450063cb0949423da0d43da11bd7e9e7a8eb1802085c2': partial,
+                '63169c5054a954a96d80207aed033a19a5e2a5d558056559af96da7e439cc2cc': full,
+            }
+            installed = old.get(hashlib.sha256(current).hexdigest(), current) if current is not None else None
+            if installed is not None and installed not in (partial, full):
+                raise SystemExit('Локальный compose.yaml отличается от комплекта. Файл сохранён.')
+            if (make.exists() or make.is_symlink()) and read_file(make) != expected:
+                raise SystemExit('Локальный Makefile отличается от комплекта. Файл сохранён.')
+            if stage == 'evals' and current is None and not module:
+                raise SystemExit('Сначала выполните docker compose run --rm init harness')
+            include_evals = stage == 'evals' or installed == full
+            services = ('harness', 'evals') if include_evals else ('harness',)
+            desired = full if include_evals else partial
+            for name in services:
+                revision = pins.get(name) if isinstance(pins, dict) else None
+                if not isinstance(revision, str) or not re.fullmatch('[0-9a-f]{40}', revision):
+                    raise SystemExit('Неизвестная версия ' + name + ' в start/kit/versions.json')
+                marker = 'study-' + name + '.yaml'
+                if marker.encode() in desired:
+                    read_file(kit / marker)
+                elif module:
+                    raise SystemExit('Обновите start/kit в клоне CRUD вместе с установщиком.')
+            for name in services:
+                checkout(name, pins[name], required=not module and stage == 'evals' and name == 'harness',
+                         strict=bool(module))
+
+            if not make.exists():
+                with make.open('xb') as out:
+                    out.write(expected)
+            if current is None:
+                with compose.open('xb') as out:
+                    out.write(desired)
+            elif current != desired:
+                with tempfile.TemporaryDirectory(dir=folder) as tmp:
+                    replacement = Path(tmp) / 'compose.yaml'
+                    replacement.write_bytes(desired)
+                    if read_file(compose) != current:
+                        raise SystemExit('Во время установки compose.yaml изменился. Файл сохранён.')
+                    replacement.replace(compose)
+            if module:
+                next_step(module, True)
+            else:
+                print('cd workspace')
+                print('docker compose run --rm ' + ('eval-platform' if stage == 'evals' else 'harness'))
+
+        args = sys.argv[1:]
+        module = None
+        if len(args) == 2 and args[0] == '--module' and re.fullmatch('intro|m0[1-9]|m1[0-8]|u0[1-8]|outro', args[1]):
+            module = args[1]
+        elif args not in ([], ['harness'], ['evals']):
+            raise SystemExit('Используйте docker compose run --rm init [harness | evals | --module ID]. '
+                             'ID: intro, m01..m18, u01..u08, outro.')
+        try:
+            install(args[0] if args else '', module)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            sys.exit('Установка остановлена. Проверьте сообщение выше и повторите команду. ' + str(exc))
+    command: []
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: "${INIT_SUBNET:-10.249.93.0/28}"

@@ -1,0 +1,1020 @@
+{
+  "title": "Notes · Маршруты B1",
+  "uid": "notes-routing",
+  "schemaVersion": 40,
+  "version": 2,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "refresh": "15s",
+  "editable": false,
+  "tags": [
+    "notes"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "title": "Запуски B1",
+      "type": "stat",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "notes-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "notes-loki"
+          },
+          "refId": "A",
+          "expr": "sum(count_over_time({service_name=\"notes-routing\"} | feature_trace_id=\"$feature_trace_id\" |= `\"event\":\"route.finish\"` [$__range])) or vector(0)",
+          "queryType": "instant"
+        }
+      ],
+      "description": "Количество итоговых событий. Один запуск может включать несколько попыток."
+    },
+    {
+      "id": 2,
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "title": "Проверка пройдена",
+      "type": "stat",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "notes-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "notes-loki"
+          },
+          "refId": "A",
+          "expr": "sum(count_over_time({service_name=\"notes-routing\"} | feature_trace_id=\"$feature_trace_id\" |= `\"event\":\"route.finish\"` |= `\"status\":\"ok\"` [$__range])) or vector(0)",
+          "queryType": "instant"
+        }
+      ],
+      "description": "Ответ совпал с контрольным примером B1."
+    },
+    {
+      "id": 3,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "title": "Ответ отклонён или работа остановлена",
+      "type": "stat",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "notes-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "notes-loki"
+          },
+          "refId": "A",
+          "expr": "sum(count_over_time({service_name=\"notes-routing\"} | feature_trace_id=\"$feature_trace_id\" |= `\"event\":\"route.finish\"` |= `\"status\":\"denied\"` [$__range])) or vector(0)",
+          "queryType": "instant"
+        }
+      ],
+      "description": "Сюда входят ожидаемые отказы политики."
+    },
+    {
+      "id": 4,
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "title": "Требуется решение",
+      "type": "stat",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "notes-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "notes-loki"
+          },
+          "refId": "A",
+          "expr": "sum(count_over_time({service_name=\"notes-routing\"} | feature_trace_id=\"$feature_trace_id\" |= `\"event\":\"route.finish\"` |= `\"acceptance_decision\":\"hold\"` [$__range])) or vector(0)",
+          "queryType": "instant"
+        }
+      ],
+      "description": "Ответ отсутствует или ещё не проверен."
+    },
+    {
+      "id": 5,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "title": "Tempo · Запуски маршрутизатора",
+      "type": "table",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^(Trace ID|Trace Id|traceID|TraceID|traceId)$"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Трасса и журнал попытки",
+                    "url": "/d/notes-run/trace?var-trace_id=${__value.raw}&from=${__from}&to=${__to}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "datasource": {
+        "type": "tempo",
+        "uid": "notes-tempo"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "notes-tempo"
+          },
+          "refId": "A",
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"notes-routing\" && span.feature_trace_id = \"$feature_trace_id\" && name = \"route.finish\" }",
+          "tableType": "traces",
+          "limit": 30
+        }
+      ],
+      "description": "Откройте трассу по trace_id. Внутри найдите отдельные route.attempt."
+    },
+    {
+      "id": 6,
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "title": "Loki · Решение по ответу",
+      "type": "logs",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "dedupStrategy": "none"
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "notes-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "notes-loki"
+          },
+          "refId": "A",
+          "expr": "{service_name=\"notes-routing\"} | feature_trace_id=\"$feature_trace_id\" |= `\"event\":\"route.finish\"`",
+          "queryType": "range",
+          "direction": "backward",
+          "maxLines": 30
+        }
+      ],
+      "description": "Сверьте mode, strategy, cost и evaluation_result."
+    },
+    {
+      "id": 7,
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 7
+      },
+      "title": "Mimir · Последнее число баллов",
+      "type": "bargauge",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "notes-mimir"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "notes-mimir"
+          },
+          "refId": "A",
+          "expr": "last_over_time(notes_route_last_cost{job=\"notes-routing\"}[$__range])",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{strategy}} · {{mode}} · {{status}}"
+        }
+      ],
+      "description": "Последняя величина по стратегии, режиму и статусу. Баллы учебные."
+    },
+    {
+      "id": 8,
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 7
+      },
+      "title": "Mimir · Последнее число попыток",
+      "type": "bargauge",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "notes-mimir"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "notes-mimir"
+          },
+          "refId": "A",
+          "expr": "last_over_time(notes_route_last_sends{job=\"notes-routing\"}[$__range])",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{strategy}} · {{mode}} · {{status}}"
+        }
+      ],
+      "description": "Последняя величина по стратегии, режиму и статусу. Баллы учебные."
+    },
+    {
+      "id": 9,
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 10
+      },
+      "title": "Loki · Выбор модели и исполнителя",
+      "type": "logs",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "dedupStrategy": "none"
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "notes-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "notes-loki"
+          },
+          "refId": "A",
+          "expr": "{service_name=\"notes-routing\"} | feature_trace_id=\"$feature_trace_id\" |= `\"event\":\"route.attempt\"`",
+          "queryType": "range",
+          "direction": "backward",
+          "maxLines": 200
+        }
+      ],
+      "description": "Сопоставьте идентификаторы попыток для одного run_id."
+    },
+    {
+      "id": 10,
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 12,
+        "h": 7
+      },
+      "title": "Mimir · Запуски",
+      "type": "bargauge",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "notes-mimir"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "notes-mimir"
+          },
+          "refId": "A",
+          "expr": "sum_over_time(notes_route_run_count{job=\"notes-routing\"}[$__range])",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{strategy}} · {{mode}}"
+        }
+      ],
+      "description": "Все завершённые запуски с подтверждённой точкой в Mimir. Включает решения hold до отправки. За выбранный период, по стратегии и режиму."
+    },
+    {
+      "id": 11,
+      "gridPos": {
+        "x": 12,
+        "y": 30,
+        "w": 12,
+        "h": 7
+      },
+      "title": "Mimir · Попытки",
+      "type": "bargauge",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "notes-mimir"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "notes-mimir"
+          },
+          "refId": "A",
+          "expr": "sum_over_time(notes_route_attempts{job=\"notes-routing\"}[$__range])",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{strategy}} · {{mode}}"
+        }
+      ],
+      "description": "Число обращений Harness к симулятору или адаптеру. У отказа до отправки ноль попыток. За выбранный период, по стратегии и режиму."
+    },
+    {
+      "id": 12,
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 12,
+        "h": 7
+      },
+      "title": "Mimir · Доля принятых",
+      "type": "bargauge",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "min": 0,
+          "decimals": 1,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "notes-mimir"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "notes-mimir"
+          },
+          "refId": "A",
+          "expr": "sum_over_time(notes_route_accepted{job=\"notes-routing\"}[$__range]) / (sum_over_time(notes_route_run_count{job=\"notes-routing\"}[$__range]) > 0)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{strategy}} · {{mode}}"
+        }
+      ],
+      "description": "Принятые ответы / все завершённые запуски, включая hold и reject. За выбранный период, по стратегии и режиму."
+    },
+    {
+      "id": 13,
+      "gridPos": {
+        "x": 12,
+        "y": 37,
+        "w": 12,
+        "h": 7
+      },
+      "title": "Mimir · Доля эскалаций",
+      "type": "bargauge",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "min": 0,
+          "decimals": 1,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "notes-mimir"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "notes-mimir"
+          },
+          "refId": "A",
+          "expr": "sum_over_time(notes_route_escalated{job=\"notes-routing\"}[$__range]) / (sum_over_time(notes_route_run_count{job=\"notes-routing\"}[$__range]) > 0)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{strategy}} · {{mode}}"
+        }
+      ],
+      "description": "Запуски с повтором каскада после несовпадения / все завершённые. Повтор при тайм-ауте и резерв при недоступности исключены. За выбранный период, по стратегии и режиму."
+    },
+    {
+      "id": 14,
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 12,
+        "h": 7
+      },
+      "title": "Mimir · Сумма баллов",
+      "type": "bargauge",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "notes-mimir"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "notes-mimir"
+          },
+          "refId": "A",
+          "expr": "sum_over_time(notes_route_points{job=\"notes-routing\"}[$__range])",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{strategy}} · {{mode}}"
+        }
+      ],
+      "description": "Сумма по политике для всех исходов за период. Это учебная оценка затрат. За выбранный период, по стратегии и режиму."
+    },
+    {
+      "id": 15,
+      "gridPos": {
+        "x": 12,
+        "y": 44,
+        "w": 12,
+        "h": 7
+      },
+      "title": "Mimir · Баллы за принятый ответ",
+      "type": "bargauge",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "min": 0,
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "notes-mimir"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "notes-mimir"
+          },
+          "refId": "A",
+          "expr": "sum_over_time(notes_route_points{job=\"notes-routing\"}[$__range]) / (sum_over_time(notes_route_accepted{job=\"notes-routing\"}[$__range]) > 0)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{strategy}} · {{mode}}"
+        }
+      ],
+      "description": "Все баллы / число принятых ответов. Стратегия без принятых ответов не имеет значения. За выбранный период, по стратегии и режиму."
+    },
+    {
+      "id": 16,
+      "gridPos": {
+        "x": 0,
+        "y": 51,
+        "w": 12,
+        "h": 7
+      },
+      "title": "Mimir · Среднее время запуска",
+      "type": "bargauge",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "min": 0,
+          "decimals": 4
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "notes-mimir"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "notes-mimir"
+          },
+          "refId": "A",
+          "expr": "avg_over_time(notes_route_duration_seconds{job=\"notes-routing\"}[$__range])",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{strategy}} · {{mode}}"
+        }
+      ],
+      "description": "Среднее время выполнения run() в Harness с ожиданием ответа. Экспорт и запись журнала исключены. За выбранный период, по стратегии и режиму."
+    },
+    {
+      "id": 17,
+      "gridPos": {
+        "x": 12,
+        "y": 51,
+        "w": 12,
+        "h": 7
+      },
+      "title": "Mimir · Среднее время CPU",
+      "type": "bargauge",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "min": 0,
+          "decimals": 4
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "notes-mimir"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "notes-mimir"
+          },
+          "refId": "A",
+          "expr": "avg_over_time(notes_route_cpu_seconds{job=\"notes-routing\"}[$__range])",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{strategy}} · {{mode}}"
+        }
+      ],
+      "description": "Процессорное время Python в Harness за запуск. Без дочерних процессов, сервера модели и GPU. За выбранный период, по стратегии и режиму."
+    },
+    {
+      "id": 18,
+      "gridPos": {
+        "x": 0,
+        "y": 58,
+        "w": 12,
+        "h": 7
+      },
+      "title": "Mimir · Попытки по моделям",
+      "type": "bargauge",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "notes-mimir"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "notes-mimir"
+          },
+          "refId": "A",
+          "expr": "sum_over_time(notes_route_model_attempts{job=\"notes-routing\"}[$__range])",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{strategy}} · {{mode}} · {{model}}"
+        }
+      ],
+      "description": "Выбранная модель или профиль на каждой попытке. Без обращений внутри агента. Прочие модели объединены в other. За выбранный период, по стратегии и режиму."
+    },
+    {
+      "id": 19,
+      "gridPos": {
+        "x": 12,
+        "y": 58,
+        "w": 12,
+        "h": 7
+      },
+      "title": "Mimir · Среднее время попытки по моделям",
+      "type": "bargauge",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "min": 0,
+          "decimals": 5
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "notes-mimir"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "notes-mimir"
+          },
+          "refId": "A",
+          "expr": "sum_over_time(notes_route_model_seconds{job=\"notes-routing\"}[$__range]) / (sum_over_time(notes_route_model_attempts{job=\"notes-routing\"}[$__range]) > 0)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{strategy}} · {{mode}} · {{model}}"
+        }
+      ],
+      "description": "Суммарное время всех попыток по модели / число этих попыток. Для simulation измеряется время симуляции. За выбранный период, по стратегии и режиму."
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "feature_trace_id",
+        "label": "feature_trace_id",
+        "type": "custom",
+        "query": "B",
+        "current": {
+          "text": "B",
+          "value": "B"
+        },
+        "options": [
+          {
+            "text": "B",
+            "value": "B",
+            "selected": true
+          }
+        ],
+        "multi": false,
+        "includeAll": false,
+        "hide": 0
+      }
+    ]
+  }
+}

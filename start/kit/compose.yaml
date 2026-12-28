@@ -1,0 +1,20 @@
+name: ai-engineering-course
+include:
+  - path:
+      - ai-engineering-crud/compose.yaml
+      - ai-engineering-crud/start/kit/study-harness.yaml
+      - ai-engineering-crud/start/kit/study-evals.yaml
+  - ai-engineering-harness/compose.yaml
+  - ai-engineering-evals/compose.yaml
+services:
+  eval-summary:
+    profiles: [reports]
+    image: python:3.12.10-slim-bookworm
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    networks: [lab]
+    volumes:
+      - ./ai-engineering-evals/docker/summary.py:/export.py:ro
+      - ./ai-engineering-evals/.work:/reports:ro
+    entrypoint: [python3, -IB, /export.py]

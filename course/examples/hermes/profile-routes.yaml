@@ -1,0 +1,11 @@
+# Альтернатива model-map.yaml. Сначала создайте и проверьте оба профиля.
+delegation:
+  backend: profile_routes
+  backends:
+    profile_routes:
+      default: analyst
+      profiles:
+        - name: analyst
+          description: "Уточнить требования и отметить пробелы в критериях"
+        - name: reviewer
+          description: "Проверить результат по принятой редакции, не меняя код"

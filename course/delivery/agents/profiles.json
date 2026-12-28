@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "provider": "custom",
+  "base_url": "http://127.0.0.1:11434/v1",
+  "profiles": {
+    "analyst": {
+      "model": "qwen3.5:4b",
+      "max_iterations": 4,
+      "max_tokens": 900,
+      "tools": ["read_spec", "submit_analysis"],
+      "goal": "Вызови read_spec, затем submit_analysis с краткой проверкой требований к фильтру. Приведи один граничный пример. Решение о приёмке принимает человек."
+    },
+    "developer": {
+      "model": "qwen3.5:4b",
+      "max_iterations": 6,
+      "max_tokens": 1200,
+      "tools": ["read_spec", "read_method", "submit_method"],
+      "goal": "Вызови read_spec и read_method. Через submit_method передай замену Java-метода целиком с @GetMapping и отступом в четыре пробела. Для @RequestParam укажи полное имя пакета. Не добавляй импорты и ограждение Markdown."
+    },
+    "reviewer": {
+      "model": "qwen3.5:4b",
+      "max_iterations": 6,
+      "max_tokens": 1400,
+      "tools": ["read_spec", "read_examples", "submit_cases"],
+      "goal": "Вызови read_spec и read_examples. Независимо выведи ожидаемый результат для каждого q. Передай в submit_cases строку JSON с массивом объектов вида {\"q\":null,\"status\":200,\"ids\":[1,2]}. null означает отсутствие q. При ошибке ids пуст. Не меняй порядок запросов."
+    }
+  }
+}

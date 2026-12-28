@@ -1,0 +1,215 @@
+name: Notes delivery
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notes-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      route: ${{ steps.guard.outputs.route }}
+      trusted: ${{ steps.guard.outputs.trusted }}
+      contract: ${{ steps.guard.outputs.contract }}
+      base: ${{ steps.guard.outputs.base }}
+    env:
+      START: ${{ vars.NOTES_CRUD_START }}
+      TRUSTED: ${{ vars.NOTES_POLICY_SHA }}
+      BASE: ${{ github.event.pull_request.base.sha || vars.NOTES_RELEASE_BASE }}
+      CONTRACT: ${{ vars.NOTES_CONTRACT }}
+    steps:
+      - name: Require immutable inputs
+        run: |
+          [[ "$START" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$TRUSTED" =~ ^[0-9a-f]{40}$ && "$BASE" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$CONTRACT" == starter || "$CONTRACT" == B1 ]]
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ vars.NOTES_POLICY_SHA }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ vars.NOTES_CRUD_START }}
+          path: ai-engineering-crud
+          persist-credentials: false
+      - name: Verify the pinned rules away from the candidate
+        working-directory: trusted
+        run: |
+          test "$(git -C ../ai-engineering-crud rev-parse HEAD)" = "$START"
+          test "$(git rev-parse HEAD)" = "$TRUSTED"
+          diff -r ../ai-engineering-crud/app/src/main app/src/main
+          python3 -B -m unittest discover -s course/delivery/agents -v
+          python3 -B -m unittest discover -s course/delivery/risk -v
+          python3 -B -m unittest discover -s course/delivery/governance -v
+      - id: guard
+        working-directory: candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C ../trusted rev-parse HEAD)" = "$TRUSTED"
+          git merge-base --is-ancestor "$START" "$BASE"
+          git diff --quiet "$START" "$BASE" -- app/src/main/java/notes/ChangeRisk.java
+          python3 -I -B ../trusted/course/delivery/risk/route.py "$BASE" "$GITHUB_SHA" > "$RUNNER_TEMP/decision.json"
+          python3 -I -B ../trusted/course/delivery/governance/guard.py "$RUNNER_TEMP/decision.json"
+
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    outputs:
+      artifact: ${{ steps.bundle.outputs.artifact-id }}
+      digest: ${{ steps.jar.outputs.digest }}
+    steps:
+      - name: Require pinned Notes rules
+        env:
+          TRUSTED: ${{ vars.NOTES_POLICY_SHA }}
+        run: '[[ "$TRUSTED" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: ai-engineering-crud
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ vars.NOTES_POLICY_SHA }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece
+        with:
+          k6-version: '2.1.0'
+      - working-directory: trusted/course
+        env:
+          TRUSTED: ${{ vars.NOTES_POLICY_SHA }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$TRUSTED"
+          test "$(git -C ../../ai-engineering-crud rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -B delivery/testing/control.py --app ../../ai-engineering-crud/app
+          python3 -B delivery/testing/load.py --app ../../ai-engineering-crud/app
+      - working-directory: ai-engineering-crud/app
+        run: ./mvnw -B clean verify
+      - id: jar
+        working-directory: ai-engineering-crud/app/target
+        run: |
+          test -f notes-api-1.0.0.jar
+          test ! -L notes-api-1.0.0.jar
+          echo "digest=$(sha256sum notes-api-1.0.0.jar | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - id: bundle
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: notes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ai-engineering-crud/app/target/notes-api-1.0.0.jar
+          if-no-files-found: error
+          retention-days: 7
+
+  acceptance:
+    needs: [policy, verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.policy.outputs.trusted }}
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact }}
+          merge-multiple: true
+          path: package
+      - name: PR acceptance or main staging on loopback
+        env:
+          CONTRACT: ${{ needs.policy.outputs.contract }}
+          ARTIFACT: ${{ needs.verify.outputs.artifact }}
+          DIGEST: ${{ needs.verify.outputs.digest }}
+          ROUTE: ${{ needs.policy.outputs.route }}
+          BASE: ${{ needs.policy.outputs.base }}
+        run: |
+          [[ "$ARTIFACT" =~ ^[0-9]+$ && "$DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          echo "base=$BASE head=$GITHUB_SHA artifact=$ARTIFACT sha256=$DIGEST contract=$CONTRACT route=$ROUTE" >> "$GITHUB_STEP_SUMMARY"
+          python3 -I -B course/delivery/governance/rollout.py staging --jar package/notes-api-1.0.0.jar --sha256 "$DIGEST" --contract "$CONTRACT"
+
+  automatic:
+    needs: [policy, acceptance]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.policy.outputs.route == 'auto'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    environment: notes-auto
+    steps:
+      - name: Check preconfigured automatic gate
+        env:
+          GATE: ${{ vars.NOTES_GATE }}
+        run: test "$GATE" = auto
+
+  approval:
+    needs: [policy, acceptance]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.policy.outputs.route == 'manual'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    environment: notes-manual
+    steps:
+      - name: Check preconfigured manual gate after approval
+        env:
+          GATE: ${{ vars.NOTES_GATE }}
+        run: test "$GATE" = manual
+
+  canary:
+    needs: [policy, verify, acceptance, automatic, approval]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          needs.policy.result == 'success' && needs.verify.result == 'success' && needs.acceptance.result == 'success' &&
+          ((needs.policy.outputs.route == 'auto' && needs.automatic.result == 'success' && needs.approval.result == 'skipped') ||
+           (needs.policy.outputs.route == 'manual' && needs.approval.result == 'success' && needs.automatic.result == 'skipped')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: main
+          path: current
+          persist-credentials: false
+      - name: Refuse obsolete candidate after waiting
+        run: test "$(git -C current rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.policy.outputs.trusted }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact }}
+          merge-multiple: true
+          path: package
+      - name: Same JAR on isolated loopback instances
+        env:
+          DIGEST: ${{ needs.verify.outputs.digest }}
+        run: |
+          python3 -I -B trusted/course/delivery/governance/rollout.py canary --jar package/notes-api-1.0.0.jar --sha256 "$DIGEST"

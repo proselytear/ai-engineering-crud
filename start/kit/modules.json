@@ -1,0 +1,497 @@
+{
+  "intro": {
+    "repos": [
+      "crud"
+    ],
+    "cwd": "workspace/ai-engineering-crud",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "app",
+      "tools",
+      "git"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "START"
+  },
+  "m01": {
+    "repos": [
+      "crud"
+    ],
+    "cwd": "workspace/ai-engineering-crud",
+    "services": [
+      "study"
+    ],
+    "optional_services": [],
+    "running_application": false,
+    "local_model": false,
+    "app": "START"
+  },
+  "m02": {
+    "repos": [
+      "crud"
+    ],
+    "cwd": "workspace/ai-engineering-crud",
+    "services": [
+      "study"
+    ],
+    "optional_services": [],
+    "running_application": false,
+    "local_model": false,
+    "app": "START"
+  },
+  "m03": {
+    "repos": [
+      "crud"
+    ],
+    "cwd": "workspace/ai-engineering-crud",
+    "services": [
+      "study"
+    ],
+    "optional_services": [],
+    "running_application": false,
+    "local_model": false,
+    "app": "START"
+  },
+  "m04": {
+    "repos": [
+      "crud"
+    ],
+    "cwd": "workspace/ai-engineering-crud",
+    "services": [
+      "study"
+    ],
+    "optional_services": [],
+    "running_application": false,
+    "local_model": false,
+    "app": "START"
+  },
+  "m05": {
+    "repos": [
+      "crud"
+    ],
+    "cwd": "workspace/ai-engineering-crud",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "lab"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "START"
+  },
+  "m06": {
+    "repos": [
+      "crud"
+    ],
+    "cwd": "workspace/ai-engineering-crud",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "crud-shell"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "START"
+  },
+  "m07": {
+    "repos": [
+      "crud"
+    ],
+    "cwd": "workspace/ai-engineering-crud",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "crud-shell"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "START"
+  },
+  "m08": {
+    "repos": [
+      "crud"
+    ],
+    "cwd": "workspace/ai-engineering-crud",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "crud-shell",
+      "git",
+      "lab",
+      "tools"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "A"
+  },
+  "m09": {
+    "repos": [
+      "crud"
+    ],
+    "cwd": "workspace/ai-engineering-crud",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "lab"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "A"
+  },
+  "m10": {
+    "repos": [
+      "crud"
+    ],
+    "cwd": "workspace/ai-engineering-crud",
+    "services": [
+      "study"
+    ],
+    "optional_services": [],
+    "running_application": false,
+    "local_model": false,
+    "app": "A"
+  },
+  "m11": {
+    "repos": [
+      "crud",
+      "harness"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "crud-shell",
+      "git",
+      "lab",
+      "harness"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "A"
+  },
+  "m12": {
+    "repos": [
+      "crud",
+      "harness"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "guarded",
+      "lab",
+      "opa",
+      "policy-demo",
+      "policy-test"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "A"
+  },
+  "m13": {
+    "repos": [
+      "crud",
+      "harness"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "access-db",
+      "access-test",
+      "opa",
+      "vault",
+      "vault-demo"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "A"
+  },
+  "m14": {
+    "repos": [
+      "crud",
+      "harness"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "crud-shell",
+      "git",
+      "lab"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "A"
+  },
+  "m15": {
+    "repos": [
+      "crud",
+      "harness"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "crud-shell",
+      "hindsight",
+      "lab",
+      "memory-demo"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "A"
+  },
+  "m16": {
+    "repos": [
+      "crud",
+      "harness"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "agent-demo",
+      "beads",
+      "crud-shell",
+      "hermes"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "A"
+  },
+  "m17": {
+    "repos": [
+      "crud",
+      "harness",
+      "evals"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "crud-shell",
+      "eval-platform",
+      "eval-project",
+      "eval-regression",
+      "lab"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "B"
+  },
+  "m18": {
+    "repos": [
+      "crud",
+      "harness",
+      "evals"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "access-db",
+      "access-test",
+      "audit-export",
+      "collector",
+      "crud-shell",
+      "eval-platform",
+      "eval-project",
+      "eval-regression",
+      "eval-summary",
+      "git",
+      "grafana",
+      "harness",
+      "lab",
+      "loki",
+      "mimir",
+      "observed",
+      "opa",
+      "telemetry-ready",
+      "tempo",
+      "tools",
+      "vault"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "B"
+  },
+  "u01": {
+    "repos": [
+      "crud",
+      "harness",
+      "evals"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [],
+    "running_application": false,
+    "local_model": false,
+    "app": "B"
+  },
+  "u02": {
+    "repos": [
+      "crud",
+      "harness",
+      "evals"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "lab"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "B"
+  },
+  "u03": {
+    "repos": [
+      "crud",
+      "harness",
+      "evals"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "crud-shell"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "B"
+  },
+  "u04": {
+    "repos": [
+      "crud",
+      "harness",
+      "evals"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "tools"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "B"
+  },
+  "u05": {
+    "repos": [
+      "crud",
+      "harness",
+      "evals"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "eval-platform",
+      "lab"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "B"
+  },
+  "u06": {
+    "repos": [
+      "crud",
+      "harness",
+      "evals"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "crud-shell",
+      "lab"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "B"
+  },
+  "u07": {
+    "repos": [
+      "crud",
+      "harness",
+      "evals"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "eval-platform",
+      "eval-project",
+      "lab"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "B"
+  },
+  "u08": {
+    "repos": [
+      "crud",
+      "harness",
+      "evals"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "crud-shell",
+      "eval-platform",
+      "eval-project"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "B"
+  },
+  "outro": {
+    "repos": [
+      "crud",
+      "harness",
+      "evals"
+    ],
+    "cwd": "workspace",
+    "services": [
+      "study"
+    ],
+    "optional_services": [
+      "crud-shell",
+      "eval-platform",
+      "eval-project",
+      "eval-regression",
+      "harness",
+      "lab"
+    ],
+    "running_application": false,
+    "local_model": false,
+    "app": "B"
+  }
+}

@@ -1,0 +1,7 @@
+**
+!app/
+!app/pom.xml
+!app/src/
+!app/src/**
+!docker/
+!docker/entrypoint.py

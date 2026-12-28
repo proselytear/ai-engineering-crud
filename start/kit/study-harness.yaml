@@ -1,0 +1,9 @@
+# Merged with ai-engineering-crud/compose.yaml by the workspace kit.
+services:
+  study:
+    volumes:
+      - type: bind
+        source: ../ai-engineering-harness/compose.yaml
+        target: /course-repos/harness.yaml
+        read_only: true
+        bind: {create_host_path: false}

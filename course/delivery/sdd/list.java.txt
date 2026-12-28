@@ -1,0 +1,11 @@
+    @GetMapping
+    public List<Note> list(
+            @org.springframework.web.bind.annotation.RequestParam(name = "q", required = false) String q) {
+        if (q == null) {
+            return List.copyOf(notes.values());
+        }
+        if (q.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        return notes.values().stream().filter(n -> n.title().contains(q)).toList();
+    }

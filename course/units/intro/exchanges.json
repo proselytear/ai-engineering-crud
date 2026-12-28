@@ -1,0 +1,56 @@
+{
+  "snapshot": "START",
+  "controller_sha256": "7b4520767d16a9780bdec04edcbdea28f6fd9d08efac52b11f3049d834b64b83",
+  "cases": {
+    "S": {
+      "post": {
+        "run": "S",
+        "request": {
+          "title": "  ",
+          "body": "draft"
+        },
+        "status": 201,
+        "response": {
+          "id": 1,
+          "title": "  ",
+          "body": "draft"
+        }
+      },
+      "get": {
+        "run": "S",
+        "path": "/notes/1",
+        "status": 200,
+        "response": {
+          "id": 1,
+          "title": "  ",
+          "body": "draft"
+        }
+      }
+    },
+    "N": {
+      "post": {
+        "run": "N",
+        "request": {
+          "title": "Plan",
+          "body": "draft"
+        },
+        "status": 201,
+        "response": {
+          "id": 1,
+          "title": "Plan",
+          "body": "draft"
+        }
+      },
+      "get": {
+        "run": "N",
+        "path": "/notes/1",
+        "status": 200,
+        "response": {
+          "id": 1,
+          "title": "Plan",
+          "body": "draft"
+        }
+      }
+    }
+  }
+}

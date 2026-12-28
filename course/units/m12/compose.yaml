@@ -1,0 +1,74 @@
+# Standalone M12. Services communicate only through local Unix sockets.
+x-server: &server
+  image: python:3.12.10-slim-bookworm
+  user: "65534:65534"
+  network_mode: none
+  read_only: true
+  mem_limit: 192m
+  pids_limit: 64
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  entrypoint: ["python3", "-IBS", "/service.py"]
+  healthcheck:
+    test: ["CMD-SHELL", "test -S /ipc/$$M12_ROLE"]
+    interval: 10s
+    start_interval: 1s
+    start_period: 10s
+    timeout: 5s
+    retries: 4
+
+services:
+  opa:
+    <<: *server
+    image: m12-policy:local
+    pull_policy: never
+    build: .
+    environment: {M12_ROLE: opa}
+    tmpfs: ["/tmp:mode=1777,size=2m"]
+    volumes:
+      - ./service.py:/service.py:ro
+      - ipc:/ipc
+  reader:
+    <<: *server
+    environment: {M12_ROLE: reader}
+    volumes:
+      - ./service.py:/service.py:ro
+      - ./probe.py:/probe.py:ro
+      - ../m09/server.py:/lesson/units/m09/server.py:ro
+      - ../../notes_demo/specs/B1.md:/lesson/notes_demo/specs/B1.md:ro
+      - ipc:/ipc
+  control:
+    <<: *server
+    environment: {M12_ROLE: control}
+    volumes:
+      - ./service.py:/service.py:ro
+      - ./probe.py:/probe.py:ro
+      - ../m09/server.py:/lesson/units/m09/server.py:ro
+      - ../../notes_demo/specs/B1.md:/lesson/notes_demo/specs/B1.md:ro
+      - ./probe.txt:/lesson/extra.txt:ro
+      - ipc:/ipc
+  lab:
+    profiles: [cli]
+    image: python:3.12.10-slim-bookworm
+    network_mode: none
+    working_dir: /workspace
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID]
+    read_only: true
+    tmpfs: ["/cache:mode=1777,size=2m"]
+    security_opt: [no-new-privileges:true]
+    environment: {M12_IPC: enabled}
+    entrypoint: ["python3", "-I", "/entrypoint.py", "python3", "-IB", "units/m12/lab.py"]
+    command: ["--opa"]
+    depends_on:
+      opa: {condition: service_healthy}
+      reader: {condition: service_healthy}
+      control: {condition: service_healthy}
+    volumes:
+      - ../../:/workspace
+      - ../../../docker/entrypoint.py:/entrypoint.py:ro
+      - ipc:/ipc:ro
+
+volumes:
+  ipc:
+    driver_opts: {type: tmpfs, device: tmpfs, o: "size=64k,uid=65534,gid=65534,mode=0755"}

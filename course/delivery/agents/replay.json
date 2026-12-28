@@ -1,0 +1,11 @@
+{
+  "submit_analysis": "Из B1 следует, что q=лето исключает \"Лето\" и совпадает с \"Это лето\". Отдельно проверяем отсутствие q, пустое значение, совпадение только в body и порядок нескольких результатов.",
+  "submit_method": "    @GetMapping\n    public List<Note> list(\n            @org.springframework.web.bind.annotation.RequestParam(name = \"q\", required = false) String q) {\n        if (q == null) {\n            return List.copyOf(notes.values());\n        }\n        if (q.isEmpty()) {\n            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);\n        }\n        return notes.values().stream().filter(n -> n.title().contains(q)).toList();\n    }",
+  "submit_cases": [
+    {"q": null, "status": 200, "ids": [1, 2, 3, 4]},
+    {"q": "", "status": 400, "ids": []},
+    {"q": "лето", "status": 200, "ids": [2, 4]},
+    {"q": "Лето", "status": 200, "ids": [1]},
+    {"q": "зима", "status": 200, "ids": []}
+  ]
+}

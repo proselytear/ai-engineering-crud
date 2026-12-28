@@ -1,0 +1,48 @@
+name: Notes rollback rehearsal
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exercise:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Require pinned Notes rules
+        env:
+          TRUSTED: ${{ vars.NOTES_POLICY_SHA }}
+        run: '[[ "$TRUSTED" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: ai-engineering-crud
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ vars.NOTES_POLICY_SHA }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - working-directory: ai-engineering-crud/app
+        run: ./mvnw -B clean verify
+      - name: Require promotion and a verified rollback on loopback
+        run: |
+          digest=$(sha256sum ai-engineering-crud/app/target/notes-api-1.0.0.jar | cut -d ' ' -f1)
+          python3 -I -B trusted/course/delivery/governance/rollout.py demo --jar ai-engineering-crud/app/target/notes-api-1.0.0.jar --sha256 "$digest"
+          status=0
+          python3 -I -B trusted/course/delivery/governance/rollout.py demo --jar ai-engineering-crud/app/target/notes-api-1.0.0.jar --sha256 "$digest" --bad-metric > rollback.jsonl || status=$?
+          cat rollback.jsonl
+          test "$status" = 2
+          python3 -I - "$digest" <<'PY'
+          import json, sys
+          with open('rollback.jsonl', encoding='utf-8') as stream:
+              rows = [json.loads(row) for row in stream]
+          if not (rows[-2]["step"] == "stop" and rows[-1]["step"] == "rolled_back"
+                  and rows[-1]["sha256"] == sys.argv[1] and rows[-1]["stable_percent"] == 100):
+              raise SystemExit("Откат не подтверждён")
+          PY

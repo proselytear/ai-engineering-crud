@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "project_id": "notes",
+  "policy": {
+    "version": 1,
+    "enabled": true,
+    "allowed_tools": ["read", "verify"],
+    "allowed_models": ["standard", "light"],
+    "budget": 4
+  },
+  "models": {
+    "standard": {"provider": "offline", "cost": 2},
+    "light": {"provider": "offline", "cost": 1}
+  },
+  "features": {
+    "HE-100": {
+      "revision": "B1",
+      "approved": true,
+      "role": "reviewer",
+      "tools": ["read", "verify"],
+      "model": "standard",
+      "routing": {
+        "version": "H2",
+        "strategy": "economy",
+        "candidates": ["standard", "light"]
+      },
+      "inputs": [
+        {
+          "path": "course/notes_demo/specs/B1.md",
+          "sha256": "470358e0834b20ba427b285a5695af64c2d192ee4c7f605b5eaffeb0c163fa60"
+        }
+      ]
+    }
+  }
+}

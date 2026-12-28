@@ -1,0 +1,129 @@
+{
+  "title": "Notes · Одна попытка",
+  "uid": "notes-run",
+  "schemaVersion": 40,
+  "version": 2,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "refresh": "",
+  "editable": false,
+  "tags": [
+    "notes"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "traces",
+      "title": "Tempo · один запуск Harness",
+      "datasource": {
+        "type": "tempo",
+        "uid": "notes-tempo"
+      },
+      "description": "Раскройте harness.run или route.finish, чтобы увидеть версию, выбранный путь и причину остановки.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "notes-tempo"
+          },
+          "queryType": "traceql",
+          "query": "${trace_id}"
+        }
+      ],
+      "options": {
+        "spanFilters": {
+          "serviceName": "",
+          "spanName": "",
+          "duration": "",
+          "tags": []
+        },
+        "showTrace": true
+      }
+    },
+    {
+      "id": 2,
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 12
+      },
+      "title": "Loki · события этой попытки",
+      "type": "logs",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Ascending",
+        "enableLogDetails": true,
+        "dedupStrategy": "none"
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "notes-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "notes-loki"
+          },
+          "refId": "A",
+          "expr": "{service_name=~\"notes-(harness|routing)\"} | trace_id=~\"0*${trace_id:regex}\"",
+          "queryType": "range",
+          "direction": "forward",
+          "maxLines": 200
+        }
+      ],
+      "description": "Сверьте trace_id. Для маршрута сопоставьте route.attempt с route.finish, для базового запуска сопоставьте policy и send_started с finish."
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "trace_id",
+        "label": "trace_id",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0
+      }
+    ]
+  },
+  "links": [
+    {
+      "type": "link",
+      "url": "/d/notes-harness/notes",
+      "title": "Все попытки",
+      "keepTime": true,
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "url": "/d/notes-routing/routes",
+      "title": "Маршруты B1",
+      "keepTime": true,
+      "targetBlank": false
+    }
+  ]
+}

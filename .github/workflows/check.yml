@@ -1,0 +1,52 @@
+name: Check crud
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: ai-engineering-crud
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Validate Notes course and telemetry offline
+        working-directory: ai-engineering-crud
+        run: |
+          python3 -B start/test_installer.py
+          python3 -B -m unittest observability.test_signals observability.test_routes
+          cd course
+          python3 -B -m unittest test_journal
+          python3 -B course.py verify
+          python3 -B rehearse.py
+          python3 -B -m unittest notes_demo.test_runtime notes_demo.test_routing pipeline_test units.m09.test_compatible
+          python3 -B -m unittest discover -s checks
+          python3 -B -m unittest discover -s delivery/governance
+          python3 -B pipeline.py check --mcp --retrieve --memory
+      - name: Test learning examples on the original Notes controller
+        working-directory: ai-engineering-crud
+        run: |
+          practice=$(mktemp -d)
+          start=$(python3 -B app/reference/restore.py START)
+          mv "$start" "$practice/app"
+          mkdir "$practice/course"
+          cp -R course/delivery course/notes_demo "$practice/course/"
+          cd "$practice/course"
+          python3 -B -m unittest discover -s delivery/agents
+          python3 -B -m unittest discover -s delivery/risk
+      - name: Verify the application
+        working-directory: ai-engineering-crud/app
+        run: |
+          python3 -B -m unittest test_artifact
+          ./mvnw -B clean verify

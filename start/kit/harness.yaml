@@ -1,0 +1,6 @@
+name: ai-engineering-course
+include:
+  - path:
+      - ai-engineering-crud/compose.yaml
+      - ai-engineering-crud/start/kit/study-harness.yaml
+  - ai-engineering-harness/compose.yaml

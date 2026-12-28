@@ -1,0 +1,63 @@
+x-runner: &runner
+  profiles: [tools]
+  build:
+    context: .
+    target: tools
+  init: true
+  cap_drop: [ALL]
+  cap_add: [SETGID, SETUID]
+  read_only: true
+  tmpfs: ["/tmp:mode=1777,exec"]
+  networks: [crud-net]
+  security_opt: [no-new-privileges:true]
+  volumes:
+    - .:/workspace
+    - maven-cache:/cache
+
+services:
+  app:
+    networks: [crud-net]
+    build:
+      context: .
+      target: app
+    ports:
+      - "127.0.0.1:${NOTES_PORT:-18080}:8080"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  tools:
+    <<: *runner
+    entrypoint: ["python3", "-I", "/opt/entrypoint.py", "python3", "docker/run.py"]
+    command: ["doctor"]
+
+  study:
+    <<: *runner
+    working_dir: /workspace/course
+    entrypoint: ["python3", "-I", "/opt/entrypoint.py", "python3", "-B", "../docker/study.py"]
+    command: ["help"]
+
+  lab:
+    <<: *runner
+    working_dir: /workspace/course
+    entrypoint: ["python3", "-I", "/opt/entrypoint.py", "python3", "-B"]
+    command: ["course.py", "status"]
+
+  crud-shell:
+    <<: *runner
+    entrypoint: ["python3", "-I", "/opt/entrypoint.py", "bash"]
+
+  git:
+    <<: *runner
+    entrypoint: ["python3", "-I", "/opt/entrypoint.py", "git"]
+    command: ["status", "--short", "--branch"]
+
+volumes:
+  maven-cache:
+
+networks:
+  crud-net:
+    ipam:
+      config:
+        - subnet: "${NOTES_SUBNET:-10.250.203.0/27}"

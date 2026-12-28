@@ -1,0 +1,499 @@
+{
+  "title": "Notes · Контроль запуска Harness",
+  "uid": "notes-harness",
+  "schemaVersion": 40,
+  "version": 1,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "refresh": "15s",
+  "editable": false,
+  "tags": [
+    "notes"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "title": "Попытки · $feature_trace_id",
+      "type": "stat",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "notes-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "notes-loki"
+          },
+          "refId": "A",
+          "expr": "sum(count_over_time({service_name=\"notes-harness\"} | feature_trace_id=\"$feature_trace_id\" |= `\"event\":\"finish\"` [$__range])) or vector(0)",
+          "queryType": "instant"
+        }
+      ],
+      "description": "Число событий finish за выбранный период. Учитывается выбранная фича. Повторный экспорт того же файла может повлиять на счётчик."
+    },
+    {
+      "id": 2,
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "title": "Успешно · $feature_trace_id",
+      "type": "stat",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "notes-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "notes-loki"
+          },
+          "refId": "A",
+          "expr": "sum(count_over_time({service_name=\"notes-harness\"} | feature_trace_id=\"$feature_trace_id\" |= `\"event\":\"finish\"` |= `\"status\":\"ok\"` [$__range])) or vector(0)",
+          "queryType": "instant"
+        }
+      ],
+      "description": "Число событий finish за выбранный период. Учитывается выбранная фича. Повторный экспорт того же файла может повлиять на счётчик."
+    },
+    {
+      "id": 3,
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "title": "Отказ · $feature_trace_id",
+      "type": "stat",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "notes-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "notes-loki"
+          },
+          "refId": "A",
+          "expr": "sum(count_over_time({service_name=\"notes-harness\"} | feature_trace_id=\"$feature_trace_id\" |= `\"event\":\"finish\"` |= `\"status\":\"denied\"` [$__range])) or vector(0)",
+          "queryType": "instant"
+        }
+      ],
+      "description": "Число событий finish за выбранный период. Учитывается выбранная фича. Повторный экспорт того же файла может повлиять на счётчик."
+    },
+    {
+      "id": 4,
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "title": "Ошибка · $feature_trace_id",
+      "type": "stat",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "notes-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "notes-loki"
+          },
+          "refId": "A",
+          "expr": "sum(count_over_time({service_name=\"notes-harness\"} | feature_trace_id=\"$feature_trace_id\" |= `\"event\":\"finish\"` |= `\"status\":\"error\"` [$__range])) or vector(0)",
+          "queryType": "instant"
+        }
+      ],
+      "description": "Число событий finish за выбранный период. Учитывается выбранная фича. Повторный экспорт того же файла может повлиять на счётчик."
+    },
+    {
+      "id": 5,
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "title": "Tempo · запуски $feature_trace_id",
+      "type": "table",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^(Trace ID|Trace Id|traceID|TraceID|traceId)$"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Трасса и журнал попытки",
+                    "url": "/d/notes-run/trace?var-trace_id=${__value.raw}&from=${__from}&to=${__to}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "datasource": {
+        "type": "tempo",
+        "uid": "notes-tempo"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "tempo",
+            "uid": "notes-tempo"
+          },
+          "refId": "A",
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"notes-harness\" && span.feature_trace_id = \"$feature_trace_id\" && name = \"harness.run\" }",
+          "tableType": "traces",
+          "limit": 30
+        }
+      ],
+      "description": "У каждой попытки свой Trace ID. Внутри найдите spec.read, обработку ответа и решения политики."
+    },
+    {
+      "id": 6,
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "title": "Loki · причины завершения $feature_trace_id",
+      "type": "logs",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "dedupStrategy": "none"
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "notes-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "notes-loki"
+          },
+          "refId": "A",
+          "expr": "{service_name=\"notes-harness\"} | feature_trace_id=\"$feature_trace_id\" |= `\"event\":\"finish\"`",
+          "queryType": "range",
+          "direction": "backward",
+          "maxLines": 30
+        }
+      ],
+      "description": "Раскройте строку и скопируйте trace_id. В окне запуска по нему можно открыть дерево вызовов и журнал."
+    },
+    {
+      "id": 7,
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 7
+      },
+      "title": "Mimir · Время попытки · все фичи",
+      "type": "bargauge",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "notes-mimir"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "notes-mimir"
+          },
+          "refId": "A",
+          "expr": "last_over_time(notes_last_duration_seconds{job=\"notes-harness\"}[$__range])",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{backend}} · {{status}}"
+        }
+      ],
+      "description": "Последнее измерение по каждой паре режим и статус за период. Фильтр feature_trace_id сюда не передаётся. У replay нет сетевого вывода модели."
+    },
+    {
+      "id": 8,
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 7
+      },
+      "title": "Mimir · Обращения к модели · все фичи",
+      "type": "bargauge",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "notes-mimir"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "notes-mimir"
+          },
+          "refId": "A",
+          "expr": "last_over_time(notes_last_sends{job=\"notes-harness\"}[$__range])",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{backend}} · {{status}}"
+        }
+      ],
+      "description": "Последнее измерение по каждой паре режим и статус за период. Фильтр feature_trace_id сюда не передаётся. У replay нет сетевого вывода модели."
+    },
+    {
+      "id": 9,
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 10
+      },
+      "title": "Loki · ход выполнения $feature_trace_id",
+      "type": "logs",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "dedupStrategy": "none"
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "notes-loki"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "notes-loki"
+          },
+          "refId": "A",
+          "expr": "{service_name=\"notes-harness\"} | feature_trace_id=\"$feature_trace_id\"",
+          "queryType": "range",
+          "direction": "backward",
+          "maxLines": 200
+        }
+      ],
+      "description": "Сопоставьте события policy, send_started и finish с одинаковым trace_id."
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "feature_trace_id",
+        "label": "feature_trace_id",
+        "type": "custom",
+        "query": "A,B,C",
+        "current": {
+          "text": "B",
+          "value": "B",
+          "selected": true
+        },
+        "options": [
+          {
+            "text": "A",
+            "value": "A",
+            "selected": false
+          },
+          {
+            "text": "B",
+            "value": "B",
+            "selected": true
+          },
+          {
+            "text": "C",
+            "value": "C",
+            "selected": false
+          }
+        ],
+        "multi": false,
+        "includeAll": false,
+        "hide": 0
+      }
+    ]
+  }
+}

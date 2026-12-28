@@ -1,0 +1,9 @@
+# The evaluator is installed only with the full workspace kit.
+services:
+  study:
+    volumes:
+      - type: bind
+        source: ../ai-engineering-evals/compose.yaml
+        target: /course-repos/evals.yaml
+        read_only: true
+        bind: {create_host_path: false}

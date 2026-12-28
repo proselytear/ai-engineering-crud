@@ -1,0 +1,31 @@
+apiVersion: 1
+datasources:
+  - name: Tempo
+    uid: notes-tempo
+    type: tempo
+    access: proxy
+    url: http://tempo:3200
+    editable: false
+  - name: Loki
+    uid: notes-loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    editable: false
+    jsonData:
+      derivedFields:
+        - name: TraceID
+          matcherRegex: '"trace_id":"([a-f0-9]{32})"'
+          url: '/d/notes-run/trace?var-trace_id=$${__value.raw}&from=$${__from}&to=$${__to}'
+          urlDisplayLabel: 'Открыть в Tempo'
+  - name: Mimir
+    uid: notes-mimir
+    type: prometheus
+    access: proxy
+    url: http://mimir:9009/prometheus
+    isDefault: true
+    editable: false
+    jsonData:
+      httpMethod: POST
+      prometheusType: Mimir
+      timeInterval: 5s

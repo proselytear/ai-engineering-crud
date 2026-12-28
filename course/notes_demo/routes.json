@@ -1,0 +1,18 @@
+{
+  "version": "1",
+  "budget": 12,
+  "max_attempts": 3,
+  "recipient": "local",
+  "executors": {
+    "coordinator": ["filter_titles"],
+    "worker": ["filter_titles"]
+  },
+  "models": {
+    "cheap": {"points": 1, "ollama": "qwen3.5:0.8b"},
+    "strong": {"points": 4, "ollama": "qwen3.5:4b"}
+  },
+  "prototypes": {
+    "cheap": ["вернуть исходный список без параметра", "отклонить пустое значение параметра"],
+    "strong": ["найти подстроку в заголовке с учётом регистра"]
+  }
+}

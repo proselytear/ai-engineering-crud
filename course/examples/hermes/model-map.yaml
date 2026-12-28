@@ -1,0 +1,15 @@
+# Фрагмент для отдельного профиля Hermes с Advanced Delegation.
+delegation:
+  backend: model_map
+  backends:
+    model_map:
+      default: local
+      options:
+        - name: local
+          description: "Проверить смысл B1 на трёх учебных записях"
+          base_url: http://127.0.0.1:11434/v1
+          model: qwen3.5:4b
+        - name: fast
+          description: "Извлечь из поручения названия полей без изменения кода"
+          base_url: http://127.0.0.1:11434/v1
+          model: qwen3.5:0.8b
