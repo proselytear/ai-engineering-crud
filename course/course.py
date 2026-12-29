@@ -185,6 +185,8 @@ def blank(unit):
 
 
 def inputs(unit):
+    if unit == "m08":
+        print(ROUTE[unit]["resume"])
     try:
         parent = saved_parent(unit)
         print("Текущий вход:", parent or "ещё не выбран")
@@ -373,6 +375,9 @@ def check(unit, mode=None):
     elif unit == "m16" and IN_STUDY:
         print("Перед М17 подключите Evals. Из ai-course выполните docker compose run --rm init --module m17.")
         print("После подключения из ai-course/workspace выполните", CLI, "start m17")
+    elif unit == "m07":
+        print(ROUTE["m08"]["resume"])
+        print(f"После прогноза выполните {CLI} start m08")
     elif unit != UNITS[-1]:
         print(f"Далее {CLI} start", UNITS[UNITS.index(unit) + 1])
     if unit == "m18":
@@ -416,6 +421,8 @@ def doctor(unit=None):
     if unit:
         from diagnostics import check_setup
         check_setup(ROOT, WORK, unit, ROUTE, IN_STUDY)
+        if unit == "m08":
+            print(ROUTE[unit]["resume"])
         print("Журнал:", progress(unit))
         parent = saved_parent(unit)
         if parent in ROUTE and not current(parent):

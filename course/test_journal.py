@@ -26,6 +26,41 @@ class Journal(unittest.TestCase):
                                      encoding="utf-8")
         course.check(unit, mode)
 
+    def test_forecast_before_disclosing_m07(self):
+        reminder = course.ROUTE["m08"]["resume"]
+        self.assertIn("прогноз", reminder)
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            course.doctor("m08")
+        self.assertLess(output.getvalue().index(reminder), output.getvalue().index("start m08 --from-sample"))
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.write("m07", sample=True)
+        self.assertLess(output.getvalue().index(reminder), output.getvalue().index("start m08"))
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            course.doctor("m08")
+        self.assertLess(output.getvalue().index(reminder), output.getvalue().index("start m08"))
+        self.assertNotIn("Передача m07", output.getvalue())
+        self.assertFalse(course.note("m08").exists())
+        for action in (course.inputs, course.start):
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                action("m08")
+            self.assertLess(output.getvalue().index(reminder), output.getvalue().index("Передача m07"))
+
+    def test_old_question_keeps_existing_record_and_receipt(self):
+        with patch.dict(course.ROUTE["m17"], question="Заголовок прошлой версии"):
+            course.start("m17", sample=True)
+            path = course.note("m17")
+            text = course.read(path)
+            for key in course.FIELDS:
+                text = text.replace(f"## {key}\n", f"## {key}\nМой текст\n")
+            path.write_text(text, encoding="utf-8")
+            course.check("m17", "mixed")
+        receipt = course.current("m17")
+        self.assertIsNotNone(receipt)
+        self.assertNotIn(course.ROUTE["m17"]["question"], text)
+        course.start("m17")
+        self.assertEqual(course.read(path), text)
+        self.assertEqual(course.current("m17"), receipt)
+
     def test_existing_mode_and_mode_switch(self):
         self.write("intro", "mixed")
         self.write("m01")

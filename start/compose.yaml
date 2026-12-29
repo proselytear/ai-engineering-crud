@@ -96,8 +96,11 @@ services:
         def next_step(module, shared):
             print('cd workspace' if shared else 'cd workspace/ai-engineering-crud')
             print('docker compose run --rm study doctor ' + module)
+            if module == 'm08':
+                print('Перед стартом М08 запишите свой прогноз для шести запросов из шага 1. '
+                      'Если прогноз уже есть, сохраните его. Для продолжения из М07 уберите --from-sample.')
             print('docker compose run --rm study start ' + module + ('' if module == 'intro' else ' --from-sample'))
-            if module != 'intro':
+            if module not in ('intro', 'm08'):
                 print('Для продолжения со своей предыдущей записью уберите --from-sample.')
 
         def install(stage, module):

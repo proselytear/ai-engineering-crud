@@ -84,6 +84,9 @@ class Installer(unittest.TestCase):
                 self.assertIn('study doctor ' + unit, output)
                 sample = '' if unit == 'intro' else ' --from-sample'
                 self.assertIn(f'study start {unit}{sample}\n', output)
+                if unit == 'm08':
+                    self.assertLess(output.index('запишите свой прогноз'), output.index('study start m08'))
+                    self.assertIn('из М07 уберите --from-sample', output)
                 for slug in expected[1:]:
                     self.assertIn(PINS[slug], output)
                 if unit not in EARLY:
