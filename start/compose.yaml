@@ -94,8 +94,13 @@ services:
             raise SystemExit('Проверьте запись ' + module + ' в start/kit/modules.json.')
 
         def next_step(module, shared):
+            if not shared:
+                print('Если уже есть общий файл workspace/compose.yaml, вместо следующей строки перейдите в workspace.')
             print('cd workspace' if shared else 'cd workspace/ai-engineering-crud')
             print('docker compose run --rm study doctor ' + module)
+            if module == 'm01':
+                print('Перед стартом М01 откройте шаг 1 в course/units/m01/README.md от корня CRUD. '
+                      'Запишите прогноз только по first.txt. Если прогноз уже есть, сохраните его.')
             if module == 'm08':
                 print('Перед стартом М08 запишите свой прогноз для шести запросов из шага 1. '
                       'Если прогноз уже есть, сохраните его. Для продолжения из М07 уберите --from-sample.')
@@ -119,6 +124,8 @@ services:
             if not stage:
                 print('cd workspace' if compose.is_file() else 'cd workspace/ai-engineering-crud')
                 print('docker compose run --rm tools doctor')
+                print('Если в работающем Notes есть нужные заметки, оставьте его запущенным. '
+                      'Пропустите запуск app и разберите готовую пару S из введения.')
                 print('docker compose up -d --build --wait app')
                 print('docker compose run --rm tools smoke')
                 return

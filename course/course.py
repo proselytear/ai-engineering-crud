@@ -185,6 +185,8 @@ def blank(unit):
 
 
 def inputs(unit):
+    if unit == "m01":
+        print(ROUTE[unit]["resume"])
     if unit == "m08":
         print(ROUTE[unit]["resume"])
     try:
@@ -379,6 +381,8 @@ def check(unit, mode=None):
         print(ROUTE["m08"]["resume"])
         print(f"После прогноза выполните {CLI} start m08")
     elif unit != UNITS[-1]:
+        if unit == "intro":
+            print(ROUTE["m01"]["resume"])
         print(f"Далее {CLI} start", UNITS[UNITS.index(unit) + 1])
     if unit == "m18":
         print(f"Сразу к заключению\n{CLI} start outro --from-m18")
@@ -421,6 +425,8 @@ def doctor(unit=None):
     if unit:
         from diagnostics import check_setup
         check_setup(ROOT, WORK, unit, ROUTE, IN_STUDY)
+        if unit == "m01":
+            print(ROUTE[unit]["resume"])
         if unit == "m08":
             print(ROUTE[unit]["resume"])
         print("Журнал:", progress(unit))
